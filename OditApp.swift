@@ -8,6 +8,6 @@ struct OditApp: App {
             ContentView()
                 .preferredColorScheme(.dark)
         }
-        .modelContainer(for: Expense.self)
+        .modelContainer(SharedStore.container)
     }
 }

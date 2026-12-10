@@ -23,6 +23,7 @@ struct ContentView: View {
 
     @State private var month = Date()
     @State private var filter = "All"
+    @State private var editing: Expense?
 
     private let filters = ["All", "UPI", "Credit Card"]
 
@@ -115,6 +116,7 @@ struct ContentView: View {
                             HStack {
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(e.category).font(.headline)
+                                    if !e.merchant.isEmpty { Text(e.merchant).font(.subheadline) }
                                     Text(e.methodLabel).font(.subheadline).foregroundStyle(.secondary)
                                     Text(e.date.formatted(date: .abbreviated, time: .shortened))
                                         .font(.caption).foregroundStyle(.secondary)
@@ -123,11 +125,19 @@ struct ContentView: View {
                                 Text("₹\(e.amount, specifier: "%.2f")").font(.headline)
                             }
                             .listRowBackground(Rectangle().fill(.ultraThinMaterial))
+                            .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                                Button(role: .destructive) { delete(e) } label: {
+                                    Label("Delete", systemImage: "trash")
+                                }
+                            }
+                            .swipeActions(edge: .leading, allowsFullSwipe: false) {
+                                Button { editing = e } label: {
+                                    Label("Edit", systemImage: "pencil")
+                                }
+                                .tint(.gray)
+                            }
                         }
-                        .onDelete { offsets in
-                            for i in offsets { context.delete(shown[i]) }
-                            try? context.save()
-                        }
+
                     }
                     .scrollContentBackground(.hidden)
                     .overlay {
@@ -167,10 +177,15 @@ struct ContentView: View {
                 }
             }
             .sheet(isPresented: $app.showAdd) { AddExpenseView() }
+            .sheet(item: $editing) { EditExpenseView(expense: $0) }
         }
     }
 
     private func shift(_ value: Int) {
         month = Calendar.current.date(byAdding: .month, value: value, to: month) ?? month
+    }
+    private func delete(_ expense: Expense) {
+        context.delete(expense)
+        try? context.save()
     }
 }

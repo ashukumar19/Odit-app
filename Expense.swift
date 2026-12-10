@@ -19,18 +19,22 @@ final class Expense {
     var category: String
     var date: Date
     var bank: String = ""
+    var merchant: String = ""
+    var clientRequestID: String = ""
 
-    init(amount: Double, paymentMethod: String, category: String, bank: String = "", date: Date = .now) {
+    init(amount: Double, paymentMethod: String, category: String, bank: String = "",
+         merchant: String = "", clientRequestID: String = "", date: Date = .now) {
         self.amount = amount
         self.paymentMethod = paymentMethod
         self.category = category
         self.bank = bank
+        self.merchant = merchant
+        self.clientRequestID = clientRequestID
         self.date = date
     }
 
     var isCreditCard: Bool { paymentMethod.hasPrefix("CreditCard") }
 
-    // Shows "PhonePe · ICICI" for UPI, just the method for credit cards
     var methodLabel: String {
         (isCreditCard || bank.isEmpty) ? paymentMethod : "\(paymentMethod) · \(bank)"
     }
